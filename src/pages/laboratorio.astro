@@ -1,114 +1,78 @@
 ---
-// TANTAN_LAB_EDITORIAL_20260921_V1
-// TANTAN_LAB_COMPACT_20260921_V2
-// Layout source of truth: the approved editorial mockup.
-// Copy source of truth: ../content/pages/laboratorio.md (not duplicated here).
-// Astro v5: https://v5.docs.astro.build/en/guides/markdown-content/
+// Testi e immagini: ../content/pages/laboratorio.md (Pages CMS, "Pagina principale").
+// Riquadri delle edizioni: ../content/laboratorio/*.md (Pages CMS, "Edizioni").
 import Layout from "../layouts/Layout.astro";
-import { compiledContent, frontmatter } from '../content/pages/laboratorio.md';
+import { frontmatter } from '../content/pages/laboratorio.md';
+import { getLabEditions, period } from '../lib/laboratorio';
 
-const heroImage = "/img/lab01.jpeg";
-const detailImage = "/img/laboratorio-editoriale-2026/percorso.jpg";
-let body = (await compiledContent()).trim();
-const heading = body.match(/^<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
-const originalHeading = heading ? heading[1] : 'Corpo, movimento, voce';
-if (heading) body = body.slice(heading[0].length).trim();
-
-// Split the existing introduction at its natural opening, preserving all copy.
-// The remaining history, practical work and seminars stay visible below.
-const first = body.match(/^<p\b[^>]*>([\s\S]*?)<\/p>/i);
-let introHtml = '';
-let detailHtml = body;
-if (first) {
-  const pieces = first[1].split(/<\/?br\b[^>]*>/gi);
-  const firstParagraph = pieces.shift() || '';
-  const anchor = 'allo spazio.';
-  const anchorIndex = firstParagraph.indexOf(anchor);
-  const cut = anchorIndex >= 0 ? anchorIndex + anchor.length : firstParagraph.length;
-  introHtml = `<p>${firstParagraph.slice(0, cut).trim()}</p>`;
-  const remaining = [firstParagraph.slice(cut), ...pieces]
-    .map((part) => part.trim()).filter(Boolean)
-    .map((part) => `<p>${part}</p>`).join('\n');
-  detailHtml = remaining + '\n' + body.slice(first[0].length).trim();
-}
-// Correct the visual hierarchy of existing seminar subheadings, not their text.
-detailHtml = detailHtml.replace(/<(\/?)h5(\b[^>]*)>/gi, '<$1h3$2>');
-// TANTAN_LAB_COMPACT_SPLIT_BEGIN
-// Separate the existing seminar text without rewriting or duplicating it.
-const seminarImage = "/img/laboratorio-editoriale-2026/seminari.jpg";
-const seminarHeading = detailHtml.match(/<h([2-6])\b[^>]*>\s*Seminari\s+intensivi\s*<\/h\1>/i);
-if (!seminarHeading || seminarHeading.index === undefined) {
-  throw new Error('Laboratorio: titolo Seminari intensivi non riconosciuto. Nessun testo viene scartato.');
-}
-const percorsoHtml = detailHtml.slice(0, seminarHeading.index).trim();
-const seminariHtml = detailHtml.slice(seminarHeading.index + seminarHeading[0].length).trim();
-if (!percorsoHtml || !seminariHtml) {
-  throw new Error('Laboratorio: una delle sezioni originali risulta vuota.');
-}
-// TANTAN_LAB_COMPACT_SPLIT_END
+const page = frontmatter;
+const introLines = String(page.labIntroHeading ?? '').trim().split('\n');
+// L'ancora deriva dal titolo: "Seminari intensivi" -> #seminari-intensivi
+const anchor = (text) => String(text ?? '').normalize('NFD').toLowerCase()
+  .replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const sections = (Array.isArray(page.labSections) ? page.labSections : []).filter(Boolean)
+  .map((section, i, all) => {
+    const id = anchor(section.heading);
+    const unique = id && all.findIndex((other) => anchor(other.heading) === id) === i;
+    return { ...section, id: unique ? id : `sezione-${i + 1}` };
+  });
+const editions = (await getLabEditions())
+  .filter(({ data }) => data.showOnLab)
+  .map(({ slug, data }) => ({ slug, data, dates: period(data.startDate, data.endDate) }));
 ---
 
-<Layout title="Laboratorio | Tan Tan Teatro" description={frontmatter.description}>
+<Layout title="Laboratorio | Tan Tan Teatro" description={page.description ?? undefined}>
   <main id="tt-lab-editorial" data-lab-layout="editorial-2026">
     <section class="tt-lab-hero" aria-labelledby="tt-lab-title">
-      <img class="tt-lab-hero-image" src={heroImage}
-        alt="Un momento del laboratorio di training Tan Tan Teatro"
-        loading="eager" fetchpriority="high" decoding="async" />
+      {page.labHeroImage && <img class="tt-lab-hero-image" src={page.labHeroImage}
+        alt={page.labHeroAlt ?? ''}
+        loading="eager" fetchpriority="high" decoding="async" />}
       <div class="tt-lab-hero-shade" aria-hidden="true"></div>
       <div class="tt-lab-width tt-lab-hero-copy">
-        <p class="tt-lab-kicker">LABORATORIO</p>
-        <h1 id="tt-lab-title">Laboratorio di training<br /><span>Corpo, movimento, voce</span></h1>
+        {page.labKicker && <p class="tt-lab-kicker">{page.labKicker}</p>}
+        <h1 id="tt-lab-title">{page.labHeading}{page.labSubheading && <><br /><span>{page.labSubheading}</span></>}</h1>
       </div>
     </section>
 
     <div class="tt-lab-width tt-lab-content">
-      <section class="tt-lab-overview" aria-label="Il laboratorio e la nuova edizione">
-        <aside class="tt-lab-edition" aria-labelledby="tt-lab-edition-title">
-          <p class="tt-lab-kicker">NUOVA EDIZIONE 2026</p>
-          <h2 id="tt-lab-edition-title">Training fisico e movimento</h2>
-          <div class="tt-lab-dates">
-            <p class="tt-lab-deadline">Iscrizioni chiuse</p>
-            <p class="tt-lab-period">Incontri del laboratorio dal <time datetime="2026-10-02">2 ottobre</time> al <time datetime="2026-12-16">16 dicembre 2026</time></p>
-          </div>
-          <a class="tt-lab-cta" href="/laboratorio/2026">
-            <span>Calendario</span><span class="tt-lab-arrow" aria-hidden="true">&#8594;</span>
-          </a>
-        </aside>
+      <section class:list={["tt-lab-overview", { "tt-lab-overview-single": !editions.length }]} aria-label="Il laboratorio e le edizioni">
+        {editions.length > 0 && <div class="tt-lab-editions">
+          {editions.map(({ slug, data, dates }) => (
+            <aside class="tt-lab-edition" aria-labelledby={`tt-lab-edition-${slug}`}>
+              {data.boxKicker && <p class="tt-lab-kicker">{data.boxKicker}</p>}
+              <h2 id={`tt-lab-edition-${slug}`}>{data.title}</h2>
+              {(data.status || dates.from) && <div class="tt-lab-dates">
+                {data.status && <p class="tt-lab-deadline">{data.status}</p>}
+                {dates.from && <p class="tt-lab-period">Incontri del laboratorio dal <time datetime={data.startDate}>{dates.from}</time>{dates.to && <> al <time datetime={data.endDate}>{dates.to}</time></>}</p>}
+              </div>}
+              <a class="tt-lab-cta" href={`/laboratorio/${slug}`}>
+                <span>{data.boxButton || 'Scopri di più'}</span><span class="tt-lab-arrow" aria-hidden="true">&#8594;</span>
+              </a>
+            </aside>
+          ))}
+        </div>}
 
         <article class="tt-lab-intro" aria-labelledby="tt-lab-overview-title">
-          <p class="tt-lab-kicker">IL LABORATORIO</p>
-          <h2 id="tt-lab-overview-title">Un percorso di ricerca<br />per l&rsquo;attore e il performer.</h2>
-          <div class="tt-lab-prose" set:html={introHtml}></div>
+          {page.labIntroKicker && <p class="tt-lab-kicker">{page.labIntroKicker}</p>}
+          <h2 id="tt-lab-overview-title">{introLines.map((line, i) => <>{i > 0 && <br />}{line}</>)}</h2>
+          <div class="tt-lab-prose" set:html={page.labIntro ?? ''}></div>
         </article>
       </section>
 
-      <!-- TANTAN_LAB_COMPACT_HTML_BEGIN -->
-      <div class="tt-lab-lower" data-lab-details="compact-v2">
-        <section class="tt-lab-detail tt-lab-path" aria-labelledby="corpo-movimento-voce">
-          <figure class="tt-lab-detail-photo">
-            <img src={detailImage} alt="" width="1800" height="1273"
-              loading="lazy" decoding="async" />
-          </figure>
-          <div class="tt-lab-detail-copy">
-            <p class="tt-lab-kicker">IL PERCORSO</p>
-            <h2 id="corpo-movimento-voce" set:html={originalHeading}></h2>
-            <div class="tt-lab-prose" set:html={percorsoHtml}></div>
-          </div>
-        </section>
-
-        <section class="tt-lab-detail tt-lab-seminars" aria-labelledby="seminari-intensivi">
-          <figure class="tt-lab-detail-photo">
-            <img src={seminarImage} alt="" width="1800" height="1200"
-              loading="lazy" decoding="async" />
-          </figure>
-          <div class="tt-lab-detail-copy">
-            <p class="tt-lab-kicker">SEMINARI</p>
-            <h2 id="seminari-intensivi">Seminari intensivi</h2>
-            <div class="tt-lab-prose" set:html={seminariHtml}></div>
-          </div>
-        </section>
-      </div>
-      <!-- TANTAN_LAB_COMPACT_HTML_END -->
+      {sections.length > 0 && <div class="tt-lab-lower" data-lab-details="compact-v2">
+        {sections.map((section) => (
+          <section class:list={["tt-lab-detail", section.imageShape === 'verticale' ? 'tt-lab-path' : 'tt-lab-seminars', { "tt-lab-detail-text": !section.image }]} aria-labelledby={section.id}>
+            {section.image && <figure class="tt-lab-detail-photo">
+              <img src={section.image} alt={section.imageAlt ?? ''} loading="lazy" decoding="async" />
+            </figure>}
+            <div class="tt-lab-detail-copy">
+              {section.kicker && <p class="tt-lab-kicker">{section.kicker}</p>}
+              <h2 id={section.id}>{section.heading}</h2>
+              <div class="tt-lab-prose" set:html={section.text ?? ''}></div>
+            </div>
+          </section>
+        ))}
+      </div>}
     </div>
   </main>
 </Layout>
@@ -185,8 +149,9 @@ if (!percorsoHtml || !seminariHtml) {
     line-height: 1.2; letter-spacing: -.2px; color: inherit;
   }
   #tt-lab-editorial .tt-lab-prose a { color: inherit; text-underline-offset: 4px; }
+  #tt-lab-editorial .tt-lab-editions { grid-area: edition; display: grid; gap: 24px; min-width: 0; }
   #tt-lab-editorial .tt-lab-edition {
-    grid-area: edition; min-width: 0; margin: 0; padding: 34px 36px 36px;
+    min-width: 0; margin: 0; padding: 34px 36px 36px;
     background: var(--tt-panel); border: 1px solid var(--tt-rule); border-radius: 6px;
   }
   #tt-lab-editorial .tt-lab-edition h2 { margin-bottom: 26px; font-size: clamp(29px, 2.2vw, 36px); }
@@ -299,4 +264,8 @@ if (!percorsoHtml || !seminariHtml) {
     }
   }
   /* TANTAN_LAB_COMPACT_CSS_END */
+  #tt-lab-editorial .tt-lab-overview.tt-lab-overview-single {
+    grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro";
+  }
+  #tt-lab-editorial .tt-lab-lower .tt-lab-detail.tt-lab-detail-text { grid-template-columns: minmax(0, 1fr); }
 </style>

@@ -124,7 +124,48 @@ const workSchema = commonSchema.extend({
   accessibility: z.string().optional(),
 });
 
+// Edizioni del laboratorio: un file = una pagina /laboratorio/<nome-file>.
+// Schema volutamente tollerante: un campo lasciato vuoto nel CMS (assente, null
+// o "") non deve bloccare la pubblicazione dell'intero sito.
+const cmsText = z.preprocess((v) => (v == null ? '' : String(v)), z.string());
+const cmsDate = z.preprocess((v) => {
+  const iso = v instanceof Date ? v.toISOString() : String(v ?? '');
+  return iso.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? '';
+}, z.string());
+const cmsList = <T extends z.ZodTypeAny>(item: T) =>
+  z.preprocess((v) => (Array.isArray(v) ? v.filter(Boolean) : []), z.array(item));
+
+const labEditionSchema = z.object({
+  edition: cmsText,
+  title: cmsText,
+  subtitle: cmsText,
+  description: cmsText,
+  startDate: cmsDate,
+  endDate: cmsDate,
+  status: cmsText,
+  showOnLab: z.preprocess((v) => v === true || v === 'true', z.boolean()),
+  boxKicker: cmsText,
+  boxButton: cmsText,
+  heroImage: cmsText,
+  heroAlt: cmsText,
+  introKicker: cmsText,
+  introHeading: cmsText,
+  intro: cmsText,
+  info: cmsList(z.object({ label: cmsText, value: cmsText })),
+  calendarHeading: cmsText,
+  calendarIntro: cmsText,
+  meetings: cmsList(z.object({
+    date: cmsDate,
+    label: cmsText,
+    time: cmsText,
+    note: cmsText,
+    style: cmsText,
+  })),
+});
+
 const work = defineCollection({ type: 'content', schema: workSchema });
 const pages = defineCollection({ type: 'content', schema: commonSchema });
 
-export const collections = { work, pages };
+const laboratorio = defineCollection({ type: 'content', schema: labEditionSchema });
+
+export const collections = { work, pages, laboratorio };

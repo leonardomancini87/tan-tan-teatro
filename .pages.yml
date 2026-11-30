@@ -702,3 +702,267 @@ content:
             required: true
             options:
               media: images
+
+  - name: laboratorio-edizioni
+    label: "Laboratorio — Edizioni"
+    type: collection
+    path: src/content/laboratorio
+    format: yaml-frontmatter
+    subfolders: false
+    exclude: [.gitkeep]
+    create:
+      label: Nuova edizione
+    # Il nome del file è l'indirizzo della pagina: 2027.md -> /laboratorio/2027
+    filename:
+      template: "{fields.edition}.md"
+      field: create
+    operations:
+      create: true
+      rename: true
+      delete: true
+    view:
+      fields: [edition, title, startDate, showOnLab]
+      primary: edition
+      sort: [startDate, edition]
+      search: [edition, title]
+      default:
+        sort: startDate
+        order: desc
+    fields:
+      - name: edition
+        label: Edizione
+        description: "Di solito l’anno. Alla creazione diventa l’indirizzo della pagina: 2027 → /laboratorio/2027. Per cambiare l’indirizzo in seguito, rinomina il file."
+        type: string
+        required: true
+        pattern:
+          regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          message: "Usa solo lettere minuscole, numeri e trattini (es. 2027 o 2027-primavera)."
+
+      - name: title
+        label: Titolo
+        type: string
+        required: true
+
+      - name: subtitle
+        label: Sottotitolo
+        type: string
+
+      - name: description
+        label: Descrizione per Google e anteprime
+        type: text
+
+      - name: startDate
+        label: Primo giorno
+        description: "Le date del periodo compaiono da sole nella pagina e nel riquadro."
+        type: date
+        default: ""
+        options:
+          format: yyyy-MM-dd
+
+      - name: endDate
+        label: Ultimo giorno
+        type: date
+        default: ""
+        options:
+          format: yyyy-MM-dd
+
+      - name: status
+        label: Stato delle iscrizioni
+        description: "Es. Iscrizioni aperte, Iscrizioni chiuse."
+        type: string
+
+      - name: showOnLab
+        label: Mostra il riquadro nella pagina Laboratorio
+        description: "Se disattivato, la pagina dell’edizione resta comunque online al suo indirizzo."
+        type: boolean
+        default: true
+
+      - name: boxKicker
+        label: "Riquadro: etichetta"
+        description: "Es. Nuova edizione 2027."
+        type: string
+
+      - name: boxButton
+        label: "Riquadro: testo del pulsante"
+        description: "Es. Calendario. Porta alla pagina dell’edizione."
+        type: string
+
+      - name: heroImage
+        label: Foto di apertura
+        type: image
+        options:
+          media: images
+
+      - name: heroAlt
+        label: "Foto di apertura: descrizione accessibile"
+        type: text
+
+      - name: introKicker
+        label: "Presentazione: etichetta"
+        type: string
+
+      - name: introHeading
+        label: "Presentazione: titolo"
+        type: string
+
+      - name: intro
+        label: "Presentazione: testo"
+        description: "Qui puoi inserire anche il link per iscriversi."
+        type: rich-text
+        options:
+          format: html
+          media: false
+
+      - name: info
+        label: Informazioni pratiche
+        description: "Es. Dove, Conduzione. La voce «Quando» si aggiunge da sola."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: Voce
+            type: string
+          - name: value
+            label: Contenuto
+            type: text
+
+      - name: calendarHeading
+        label: "Calendario: titolo"
+        type: string
+
+      - name: calendarIntro
+        label: "Calendario: introduzione"
+        type: text
+
+      - name: meetings
+        label: Incontri
+        description: "Compaiono nell’ordine in cui sono elencati. Senza incontri, il calendario non viene mostrato."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{date} {label} — {time}"
+        fields:
+          - name: date
+            label: Data
+            type: date
+            default: ""
+            options:
+              format: yyyy-MM-dd
+          - name: label
+            label: Testo al posto della data
+            description: "Solo se non c’è un giorno preciso, es. Prima settimana di novembre."
+            type: string
+          - name: time
+            label: Orario
+            description: "Es. 17:30–20:00, oppure Pausa."
+            type: string
+          - name: note
+            label: Nota
+            type: string
+          - name: style
+            label: Aspetto
+            type: select
+            default: normale
+            options:
+              values:
+                - { value: normale, label: Normale }
+                - { value: evidenza, label: In evidenza }
+                - { value: pausa, label: Pausa }
+
+  - name: laboratorio
+    label: "Laboratorio — Pagina principale"
+    type: file
+    path: src/content/pages/laboratorio.md
+    format: yaml-frontmatter
+    # Non eliminabile: menu, homepage e altre pagine rimandano a /laboratorio.
+    operations:
+      delete: false
+      rename: false
+    fields:
+      - name: description
+        label: Descrizione per Google e anteprime
+        type: text
+        required: true
+
+      - name: labKicker
+        label: "Apertura: etichetta"
+        type: string
+
+      - name: labHeading
+        label: "Apertura: titolo"
+        type: string
+        required: true
+
+      - name: labSubheading
+        label: "Apertura: sottotitolo"
+        type: string
+
+      - name: labHeroImage
+        label: Foto di apertura
+        type: image
+        options:
+          media: images
+
+      - name: labHeroAlt
+        label: "Foto di apertura: descrizione accessibile"
+        type: text
+
+      - name: labIntroKicker
+        label: "Presentazione: etichetta"
+        type: string
+
+      - name: labIntroHeading
+        label: "Presentazione: titolo"
+        description: "Vai a capo dove vuoi spezzare il titolo."
+        type: text
+        required: true
+
+      - name: labIntro
+        label: "Presentazione: testo"
+        type: rich-text
+        options:
+          format: html
+          media: false
+
+      - name: labSections
+        label: Sezioni
+        description: "Puoi aggiungerle, riordinarle o eliminarle. I riquadri delle edizioni si gestiscono in «Laboratorio — Edizioni»."
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{heading}"
+        fields:
+          - name: kicker
+            label: Etichetta
+            type: string
+          - name: heading
+            label: Titolo
+            type: string
+            required: true
+          - name: image
+            label: Fotografia
+            type: image
+            options:
+              media: images
+          - name: imageAlt
+            label: "Fotografia: descrizione accessibile"
+            type: text
+          - name: imageShape
+            label: "Fotografia: formato"
+            type: select
+            default: orizzontale
+            options:
+              values:
+                - { value: verticale, label: Verticale }
+                - { value: orizzontale, label: Orizzontale }
+          - name: text
+            label: Testo
+            type: rich-text
+            options:
+              format: html
+              media: false
