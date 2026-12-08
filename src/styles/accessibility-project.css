@@ -35,6 +35,10 @@
 .acc-tool:last-child { border-right:0; }
 .acc-tool h3 { margin:0 0 18px; font-family:var(--font-serif); font-size:clamp(26px,2.3vw,35px); font-weight:500; line-height:1.05; }
 .acc-tool p { margin:0; font-family:var(--font-serif); font-size:18px; line-height:1.55; }
+.acc-remote { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:28px 56px; padding:36px 28px 40px; border-bottom:1px solid var(--tt-line); }
+.acc-remote h3 { margin:0; font-family:var(--font-serif); font-size:clamp(26px,2.3vw,35px); font-weight:500; line-height:1.05; }
+.acc-remote p { margin:0 0 18px; font-family:var(--font-serif); font-size:18px; line-height:1.55; max-width:62ch; }
+.acc-remote-link { font-family:var(--font-serif); font-size:18px; color:inherit; text-decoration:underline; text-underline-offset:4px; }
 
 .acc-projects { background:var(--acc-dark); color:var(--acc-dark-text); }
 .acc-project-grid { display:grid; grid-template-columns:1fr 1fr; }
@@ -124,6 +128,7 @@
   .acc-tool-grid { grid-template-columns:1fr; }
   .acc-tool { min-height:0; border-right:0; border-bottom:1px solid var(--tt-line); padding:25px 4px 27px; }
   .acc-tool:last-child { border-bottom:0; }
+  .acc-remote { grid-template-columns:1fr; gap:14px; padding:25px 4px 30px; border-top:1px solid var(--tt-line); }
   .acc-project-grid { grid-template-columns:1fr; }
   .acc-project { min-height:0; padding:45px 24px; border-right:0; border-bottom:1px solid rgba(255,255,255,.22); }
   .acc-project:last-child { border-bottom:0; }

@@ -3,6 +3,7 @@ export const ACCESSIBILITY_LINKS = {
   stentor: 'https://www.stentor.live/',
   appointments: { it: '/appuntamenti/', en: '/en/news/' },
   contact: 'mailto:accessibilita@tantanteatro.it',
+  remote: '/diretta',
 };
 
 export const ACCESSIBILITY_PHOTOS = {
@@ -74,6 +75,10 @@ const it = {
       text: 'Prima dello spettacolo possiamo rendere disponibili durata, struttura, informazioni sensoriali, descrizioni della scena e altri materiali utili a preparare la visione.',
     },
   ],
+  remoteLabel: 'Teatro da casa',
+  remoteTitle: 'Seguire lo spettacolo da casa',
+  remoteText: 'Per chi non può venire in sala, per una disabilità, per motivi di salute o per altre difficoltà, possiamo trasmettere lo spettacolo in diretta streaming, gratuita e riservata, da seguire su computer, tablet, telefono o televisore. Ogni diretta dipende dai permessi degli autori e dalle condizioni della sala.',
+  remoteLink: 'Come chiedere una diretta',
   eticaLabel: 'Public engagement',
   eticaName: 'ETICA',
   eticaTitle: 'Esplorazioni Teatrali e Innovazione per una Cultura Accessibile',
@@ -168,6 +173,10 @@ const en = {
       text: 'Before a performance we may provide information on duration, structure, sensory features, the stage environment and other material useful for preparing a visit.',
     },
   ],
+  remoteLabel: 'Theatre from home',
+  remoteTitle: 'Watching from home',
+  remoteText: 'If you cannot come to the venue because of a disability, health reasons or other difficulties, we can stream the performance live, free of charge and privately, to watch on a computer, tablet, phone or TV. Each stream depends on the authors’ permission and on the venue.',
+  remoteLink: 'How to request a stream (in Italian)',
   eticaLabel: 'Public engagement',
   eticaName: 'ETICA',
   eticaTitle: 'Esplorazioni Teatrali e Innovazione per una Cultura Accessibile',

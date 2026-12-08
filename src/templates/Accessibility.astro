@@ -72,6 +72,16 @@ const arrow = '→';
             </section>
           ))}
         </div>
+        <section class="acc-remote" id="da-casa" aria-labelledby="acc-remote-title">
+          <div>
+            <p class="acc-kicker">{c.remoteLabel}</p>
+            <h3 id="acc-remote-title">{c.remoteTitle}</h3>
+          </div>
+          <div>
+            <p>{c.remoteText}</p>
+            <a class="acc-remote-link" href={ACCESSIBILITY_LINKS.remote}>{c.remoteLink} {arrow}</a>
+          </div>
+        </section>
       </div>
     </section>
 
