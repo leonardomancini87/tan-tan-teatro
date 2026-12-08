@@ -1,0 +1,107 @@
+---
+// Diretta streaming per chi non può venire a teatro (disabilità, salute…).
+// URL: /diretta — non è nei menu né nella sitemap e ha noindex:
+// si raggiunge solo dal link che manda la compagnia.
+// Si modifica da Pages CMS → "Diretta streaming" (file src/data/diretta.json).
+// Il link YouTube può essere in qualsiasi forma (watch?v=, youtu.be/, /live/…).
+import Layout from '../layouts/Layout.astro';
+import diretta from '../data/diretta.json';
+
+function youtubeId(link = '') {
+  const s = String(link).trim();
+  if (!s) return '';
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([\w-]{11})/);
+  return m ? m[1] : '';
+}
+
+const id = diretta.attiva ? youtubeId(diretta.youtube) : '';
+const quando = [diretta.data, diretta.ora && `ore ${diretta.ora}`].filter(Boolean).join(', ');
+const watchUrl = id ? `https://www.youtube.com/watch?v=${id}` : '';
+---
+
+<Layout title="Diretta | Tan Tan Teatro" description="Gli spettacoli di Tan Tan Teatro in diretta streaming per chi non può venire a teatro." noindex>
+  <div class="dr">
+    {diretta.attiva ? (
+      <>
+        <header class="dr-head">
+          <p class="dr-kicker">Diretta dal teatro</p>
+          <h1><em>{diretta.spettacolo}</em></h1>
+          {diretta.autore && <p class="dr-author">di {diretta.autore}</p>}
+          <p class="dr-when">{quando}{diretta.luogo && <> · {diretta.luogo}</>}</p>
+        </header>
+
+        {diretta.avviso && <p class="dr-notice" role="status">{diretta.avviso}</p>}
+
+        {id ? (
+          <>
+            <div class="dr-player">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1`}
+                title={`Diretta di ${diretta.spettacolo}`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+            </div>
+            <ul class="dr-help">
+              <li>Se la diretta non è ancora cominciata, vedrai un conto alla rovescia: lascia la pagina aperta.</li>
+              <li>Per vedere a tutto schermo tocca il quadrato in basso a destra del video.</li>
+              <li>Se il video si blocca, ricarica la pagina oppure <a href={watchUrl} target="_blank" rel="noopener">aprilo direttamente su YouTube</a>.</li>
+            </ul>
+          </>
+        ) : (
+          <p class="dr-wait">Il video comparirà qui poco prima dell’inizio. Torna su questa pagina un quarto d’ora prima e, se serve, ricaricala.</p>
+        )}
+      </>
+    ) : (
+      <>
+        <header class="dr-head">
+          <p class="dr-kicker">Teatro da casa</p>
+          <h1>I nostri spettacoli in diretta, per chi non può venire</h1>
+          <p class="dr-lead">Se vorresti essere in sala ma non puoi spostarti, per una disabilità, per motivi di salute o per altre difficoltà, possiamo trasmettere i nostri spettacoli in diretta, da seguire da casa su computer, tablet, telefono o televisore.</p>
+        </header>
+
+        <section class="dr-steps" aria-labelledby="dr-how-title">
+          <h2 id="dr-how-title">Come funziona</h2>
+          <ol>
+            <li>Scrivici quale spettacolo vorresti vedere: le date sono negli <a href="/appuntamenti">appuntamenti</a>.</li>
+            <li>Ti confermiamo se la diretta è possibile e ti mandiamo il link di questa pagina.</li>
+            <li>La sera dello spettacolo apri la pagina un quarto d’ora prima: il video comparirà qui.</li>
+          </ol>
+          <p>La diretta è gratuita e non serve installare niente né registrarsi. È riservata a chi ce la chiede, per questo il link non è pubblico.</p>
+          <p class="dr-small">Ogni diretta dipende dai permessi degli autori e dalle condizioni tecniche della sala: ti risponderemo per tempo.</p>
+        </section>
+      </>
+    )}
+
+    <section class="dr-info" aria-labelledby="dr-info-title">
+      <h2 id="dr-info-title">{diretta.attiva ? 'Per chi è questa diretta' : 'Chiedere una diretta'}</h2>
+      {diretta.attiva && <p>La trasmettiamo per chi vorrebbe essere in sala ma non può spostarsi, per disabilità, salute o altri motivi. Ti chiediamo di non condividere il link pubblicamente.</p>}
+      <p>{diretta.attiva ? 'Per chiedere la diretta di un prossimo spettacolo o per qualsiasi problema' : 'Per chiedere una diretta o per qualsiasi domanda'} scrivi a <a href="mailto:accessibilita@tantanteatro.it">accessibilita@tantanteatro.it</a>.</p>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .dr { max-width: 900px; margin: 0 auto; padding: clamp(32px, 7vw, 80px) 16px 72px; color: var(--color-base); }
+  .dr-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: 13px; opacity: .7; margin: 0 0 10px; }
+  .dr h1 { font-size: clamp(32px, 6vw, 54px); line-height: 1.1; margin: 0; font-weight: 500; }
+  .dr-author { font-size: 18px; margin: 6px 0 0; opacity: .8; }
+  .dr-when { font-size: 20px; margin: 16px 0 0; }
+  .dr-lead, .dr-wait { font-size: 19px; line-height: 1.55; margin-top: 19px; }
+  .dr-head { margin-bottom: 32px; }
+  .dr-notice { font-size: 18px; padding: 14px 18px; border-left: 4px solid var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); margin: 0 0 24px; }
+  .dr-player { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #000; border-radius: 6px; overflow: hidden; }
+  .dr-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .dr-help { font-size: 18px; line-height: 1.6; padding-left: 19px; margin: 22px 0 0; }
+  .dr-help li + li { margin-top: 6px; }
+  .dr a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .dr-steps { font-size: 18px; line-height: 1.6; }
+  .dr-steps h2 { font-size: 22px; margin: 0 0 10px; font-weight: 500; }
+  .dr-steps ol { padding-left: 22px; margin: 0 0 16px; }
+  .dr-steps li + li { margin-top: 8px; }
+  .dr-small { font-size: 16px; opacity: .75; }
+  .dr-info { margin-top: 48px; padding-top: 26px; border-top: 1px solid var(--color-border); font-size: 17px; line-height: 1.6; }
+  .dr-info h2 { font-size: 21px; margin: 0 0 10px; font-weight: 500; }
+</style>

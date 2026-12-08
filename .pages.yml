@@ -966,3 +966,40 @@ content:
             options:
               format: html
               media: false
+
+  - name: diretta
+    label: "Diretta streaming (per chi non può venire)"
+    type: file
+    path: src/data/diretta.json
+    format: json
+    # Pagina tantanteatro.it/diretta: non compare nei menu né su Google,
+    # si raggiunge solo con il link che mandiamo noi.
+    operations:
+      delete: false
+      rename: false
+    fields:
+      - name: attiva
+        label: "C'è una diretta in programma"
+        type: boolean
+        default: false
+      - name: spettacolo
+        label: Spettacolo
+        type: string
+      - name: autore
+        label: Autore
+        type: string
+      - name: data
+        label: "Giorno (es. sabato 12 dicembre 2026)"
+        type: string
+      - name: ora
+        label: "Ora d'inizio (es. 21:00)"
+        type: string
+      - name: luogo
+        label: "Teatro e città"
+        type: string
+      - name: youtube
+        label: "Link della diretta YouTube (anche prima che cominci)"
+        type: string
+      - name: avviso
+        label: "Avviso per chi guarda (facoltativo, es. ritardo)"
+        type: text
