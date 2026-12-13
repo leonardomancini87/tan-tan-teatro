@@ -1,4 +1,5 @@
-import { UI, routes, romeToday, escapeHTML, normalizePerformances } from '../data/agenda.mjs';
+import { UI, routes, romeToday, escapeHTML, normalizePerformances, pastPerformances } from '../data/agenda.mjs';
+import { mergeArchive, mergeShowPerformances, renderShowPerformances } from '../lib/archive.mjs';
 import { renderEvents } from '../lib/agenda-render.mjs';
 
 // Cache only successful responses for one minute. A valid [] is authoritative:
@@ -88,3 +89,94 @@ class TanTanAgenda extends HTMLElement {
   }
 }
 if (!customElements.get('tt-agenda')) customElements.define('tt-agenda', TanTanAgenda);
+
+// Archivio: aggiunge gli spettacoli appena conclusi senza aspettare un nuovo build.
+class TanTanArchive extends HTMLElement {
+  connectedCallback() {
+    if (this.running) return;
+    this.running = true;
+    this.locale = this.dataset.locale === 'en' ? 'en' : 'it';
+    this.source = this.querySelector('template[data-archive-source]')?.innerHTML ?? '';
+    this.rows = undefined;
+    this.addEventListener('toggle', () => { this.touched = true; }, true);
+    this.refresh = this.refresh.bind(this);
+    this.onVisibility = () => { if (!document.hidden) this.refresh(); };
+    this.interval = setInterval(this.refresh, 60000);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    this.paint();
+    this.refresh();
+  }
+  disconnectedCallback() {
+    clearInterval(this.interval);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.running = false;
+  }
+  async refresh() {
+    if (!this.isConnected || this.pending) return;
+    this.pending = true;
+    try { this.rows = await loadPerformances(); } catch { /* restano snapshot e archivio a mano */ }
+    finally { this.pending = false; }
+    if (this.isConnected) this.paint();
+  }
+  paint() {
+    const items = this.querySelector('[data-archive-items]');
+    if (!items || !this.source) return;
+    const html = mergeArchive(this.source, pastPerformances({ locale: this.locale, rows: this.rows, today: romeToday() }), this.locale);
+    if (html === this.lastHTML) return;
+    // Conserva gli anni aperti o chiusi dal visitatore.
+    const state = new Map(Array.from(items.querySelectorAll('details')).map((d) => [d.querySelector('summary')?.textContent?.trim(), d.open]));
+    const fresh = document.createElement('div');
+    fresh.innerHTML = html;
+    const same = fresh.innerHTML === items.innerHTML;
+    this.lastHTML = html;
+    if (same) return;
+    items.innerHTML = html;
+    if (this.touched) items.querySelectorAll('details').forEach((d) => {
+      const year = d.querySelector('summary')?.textContent?.trim();
+      if (state.has(year)) d.open = state.get(year);
+    });
+  }
+}
+if (!customElements.get('tt-archive')) customElements.define('tt-archive', TanTanArchive);
+
+// Pagina di uno spettacolo: stesso meccanismo per «Precedenti rappresentazioni».
+class TanTanShowHistory extends HTMLElement {
+  connectedCallback() {
+    if (this.running) return;
+    this.running = true;
+    try { this.source = JSON.parse(this.dataset.source || '[]'); } catch { this.source = []; }
+    this.show = this.dataset.show || '';
+    this.rows = undefined;
+    this.refresh = this.refresh.bind(this);
+    this.onVisibility = () => { if (!document.hidden) this.refresh(); };
+    this.interval = setInterval(this.refresh, 60000);
+    document.addEventListener('visibilitychange', this.onVisibility);
+    this.paint();
+    this.refresh();
+  }
+  disconnectedCallback() {
+    clearInterval(this.interval);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.running = false;
+  }
+  async refresh() {
+    if (!this.isConnected || this.pending) return;
+    this.pending = true;
+    try { this.rows = await loadPerformances(); } catch { /* restano snapshot e date del CMS */ }
+    finally { this.pending = false; }
+    if (this.isConnected) this.paint();
+  }
+  paint() {
+    const items = this.querySelector('[data-history-items]');
+    if (!items) return;
+    const html = renderShowPerformances(mergeShowPerformances(this.source, pastPerformances({ locale: 'it', rows: this.rows, today: romeToday() }), this.show));
+    if (html === this.lastHTML) return;
+    this.lastHTML = html;
+    const fresh = document.createElement('div');
+    fresh.innerHTML = html;
+    if (fresh.innerHTML === items.innerHTML) return;
+    items.innerHTML = html;
+    this.dispatchEvent(new CustomEvent('tt-history-update', { bubbles: true }));
+  }
+}
+if (!customElements.get('tt-show-history')) customElements.define('tt-show-history', TanTanShowHistory);

@@ -18,6 +18,15 @@ description: "Dove e quando trovarci: prossime date, repliche passate ed eventi 
 
 <div class="appointment-row">
 <div class="appointment-date">
+<strong>14/11/2026</strong>
+<span>Novembre</span>
+</div>
+<div class="appointment-content">
+<em>Macbett</em> — Teatro Dravelli, Moncalieri (Torino)
+</div>
+</div>
+<div class="appointment-row">
+<div class="appointment-date">
 <strong>26/09/2026</strong>
 <span>Settembre</span>
 </div>

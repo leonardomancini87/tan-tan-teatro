@@ -45,8 +45,8 @@ trailer:
   url: https://www.youtube.com/embed/K0mLRFFcIG4?si=9ctbi23Yk4KGJ7Wt
 performances:
   - date: 26/09/2026
-    name: "UNight 2026 – Notte europea delle ricercatrici e dei ricercatori "
-    details: Castello del Valentino, Salone d'onore
+    name: UNight 2026 – Notte europea delle ricercatrici e dei ricercatori
+    details: "(II atto), Castello del Valentino, Salone d'onore, Torino"
     url: https://unightproject.eu/it/eventi/la-notte-europea-delle-ricercatrici-e-dei-ricercatori-2026?query=matrimonio&sort=default
   - date: 05-06/09/2026
     name: Festival Mirabilia

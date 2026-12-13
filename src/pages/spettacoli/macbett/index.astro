@@ -1,6 +1,7 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
 import ShowDates from '../../../components/ShowDates.astro';
+import ShowPerformances from '../../../components/ShowPerformances.astro';
 import AutoGallery from '../../../components/AutoGallery.astro';
 import Gallery from '../../../components/Gallery.astro';
 import { getEntry } from 'astro:content';
@@ -68,12 +69,7 @@ const albums = albumDefinitions.map((album) => {
     <section class="show-history">
       <div class="show-performances">
         <h2>Precedenti rappresentazioni</h2>
-        <div class="show-performance-list" tabindex="0" role="region" aria-label="Precedenti rappresentazioni di Macbett">
-          {data.performances?.map((performance) => <div class="show-performance">
-            <strong>{performance.date}</strong>
-            <span>{performance.url ? <a href={performance.url} target="_blank" rel="noopener noreferrer">{performance.name}</a> : performance.name}{performance.details ? `${performance.details.trim().startsWith('(') ? ' ' : ', '}${performance.details.trim()}` : ''}</span>
-          </div>)}
-        </div>
+        <ShowPerformances show="macbett" performances={data.performances} label="Precedenti rappresentazioni di Macbett" />
       </div>
       <div class="show-press">
         <h2>Rassegna stampa</h2>
@@ -148,6 +144,7 @@ const albums = albumDefinitions.map((album) => {
   }
   fitMacbettPerformances();
   document.addEventListener('astro:page-load', fitMacbettPerformances);
+  document.addEventListener('tt-history-update', fitMacbettPerformances);
   document.addEventListener('astro:before-swap', clearPerformanceObservers);
 </script>
 

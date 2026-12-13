@@ -211,3 +211,21 @@ export function upcomingEvents({ locale = 'it', rows = PERFORMANCE_SNAPSHOT, tod
     });
   return limit > 0 ? events.slice(0, limit) : events;
 }
+
+/**
+ * Spettacoli conclusi (ultima data < oggi), per l'archivio "Rappresentazioni passate".
+ * Solo spettacoli: laboratori e incontri escono dal calendario e basta.
+ * Dati dal vivo + snapshot: una data passata resta in archivio anche se
+ * la vista pubblica di Supabase smette di restituirla.
+ */
+export function pastPerformances({ locale = 'it', rows, today = romeToday() } = {}) {
+  const live = Array.isArray(rows) ? normalizePerformances(rows, locale) : [];
+  const seen = new Set();
+  return [...live, ...normalizePerformances(PERFORMANCE_SNAPSHOT, locale)]
+    .filter((e) => e.end < today)
+    .filter((e) => {
+      const key = `${e.start}|${e.showKey || e.title.toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key); return true;
+    });
+}

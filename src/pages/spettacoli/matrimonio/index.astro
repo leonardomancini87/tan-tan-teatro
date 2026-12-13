@@ -2,6 +2,7 @@
 import '../../../styles/components/show-editorial.css';
 import Layout from '../../../layouts/Layout.astro';
 import ShowDates from '../../../components/ShowDates.astro';
+import ShowPerformances from '../../../components/ShowPerformances.astro';
 import { studiumCaptions as relatedAlbumCaptions } from '../../../data/matrimonio-albums';
 import AutoGallery from '../../../components/AutoGallery.astro';
 import { getEntry } from 'astro:content';
@@ -178,44 +179,7 @@ const cmsAuthor = matrimonioCmsEntry?.data.author ?? '{cmsAuthor}';
       <div class="show-performances">
         <h2>Precedenti rappresentazioni</h2>
 
-      <div class="show-performance-list">
-<div class="show-performance">
-        <strong>26/09/2026</strong>
-        <span>Il Matrimonio (II atto) — UNight 2026 – Notte europea delle ricercatrici e dei ricercatori, Castello del Valentino, Torino</span>
-      </div>
-
-      <div class="show-performance">
-        <strong>05-06/09/2026</strong>
-        <span>Il Matrimonio — <a href="https://www.festivalmirabilia.it/" target="_blank" rel="noopener noreferrer">Festival Mirabilia</a>, Cuneo</span>
-      </div>
-
-
-
-        <div class="show-performance">
-          <strong>02/08/2026</strong>
-          <span>Fuma che 'nduma, Centro Ippico Equi Maresco, Savigliano</span>
-        </div>
-
-        <div class="show-performance">
-          <strong>03/07/2026</strong>
-          <span>Spazio Kairós, Torino</span>
-        </div>
-
-        <div class="show-performance">
-          <strong>27/06/2026</strong>
-          <span>Villa Martini, Cavagnolo (Torino)</span>
-        </div>
-
-        <div class="show-performance">
-          <strong>28/05/2026,</strong>
-          <span><a href="https://iiclione.esteri.it/it/gli_eventi/calendario/il-matrimonio-le-mariage-spettacolo-nellambito-del-festival-meraki-5/" target="_blank">Festival de théâtre universitaire "Meraki"</a>, MJC Monplaisir - Le Karbone, Lione</span>
-        </div>
-
-        <div class="show-performance">
-          <strong>28/02/2026</strong>
-          <span>Teatro Giacosa, Ivrea (anteprima: 20 minuti)</span>
-        </div>
-      </div>
+        <ShowPerformances show="matrimonio" performances={matrimonioCmsEntry?.data.performances} label="Precedenti rappresentazioni del Matrimonio" />
 
 </div>
 

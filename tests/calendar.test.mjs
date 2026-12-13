@@ -118,3 +118,86 @@ test('Show page date without open booking shows no fake booking link', () => {
   assert(!html.includes('/prenota/'));assert(html.includes('Prenotazioni in apertura'));
   assert(!renderEvents({today,mode:'dates',limit:0,show:'macbett'}).includes('Prenotazioni in apertura'));
 });
+
+// --- Archivio automatico delle rappresentazioni passate ---
+import { mergeArchive, rowDateKey } from '../src/lib/archive.mjs';
+import { pastPerformances } from '../src/data/agenda.mjs';
+const itArchive = () => extractArchive(readFileSync(resolve(root, 'src/content/pages/appuntamenti.md'), 'utf8'), 'it').past;
+const enArchive = () => extractArchive(readFileSync(resolve(root, 'src/content/pages/news-en.md'), 'utf8'), 'en').past;
+const strongs = (html) => [...html.matchAll(/<strong>([^<]+)<\/strong>/g)].map((m) => m[1]);
+test('Row dates are read from every handwritten format', () => {
+  assert.equal(rowDateKey('26/09/2026'), '2026-09-26');
+  assert.equal(rowDateKey('05-06/09/2026'), '2026-09-05');
+  assert.equal(rowDateKey('10–11/01/2026'), '2026-01-10');
+  assert.equal(rowDateKey('boh'), null);
+});
+test('A show stays upcoming on its day and moves to the archive the day after', () => {
+  const r = [row({ title: 'Macbett', venue: 'Auditorium Franca Rame', city: 'Rivalta di Torino', starts_on: '2026-12-12' })];
+  assert(upcomingEvents({ today: '2026-12-12', rows: r }).some((x) => x.start === '2026-12-12'));
+  assert(!pastPerformances({ today: '2026-12-12', rows: r }).some((x) => x.start === '2026-12-12'));
+  assert(!upcomingEvents({ today: '2026-12-13', rows: r }).some((x) => x.start === '2026-12-12'));
+  const html = mergeArchive(itArchive(), pastPerformances({ today: '2026-12-13', rows: r }));
+  assert(html.includes('<strong>12/12/2026</strong>'));
+  assert(html.includes('Auditorium Franca Rame, Rivalta di Torino'));
+});
+test('Archive is newest first and 14 November Macbett appears once', () => {
+  const html = mergeArchive(itArchive(), pastPerformances({ today: '2026-12-13' }));
+  const dates = strongs(html);
+  assert.deepEqual(dates.slice(0, 3), ['12/12/2026', '14/11/2026', '26/09/2026']);
+  assert.equal(dates.filter((d) => d === '14/11/2026').length, 1);
+  assert.equal(dates.length, strongs(itArchive()).length + 1);
+});
+test('Multi-day shows move only after their last day, and a new year opens first', () => {
+  assert(!pastPerformances({ today: '2027-02-13' }).some((x) => x.start === '2027-02-12'));
+  const html = mergeArchive(itArchive(), pastPerformances({ today: '2027-02-14' }));
+  assert(html.includes('<strong>12–13/02/2027</strong>'));
+  assert(/<details open>\s*<summary>2027<\/summary>/.test(html));
+  assert(/<details>\s*<summary>2026<\/summary>/.test(html));
+});
+test('Laboratories and meetings never enter the archive', () => {
+  const names = pastPerformances({ today: '2027-06-01' }).map((x) => x.kind);
+  assert(names.every((k) => k === 'show'));
+});
+test('Live rows already present in the handwritten archive are not duplicated', () => {
+  const html = mergeArchive(itArchive(), pastPerformances({ today: '2026-12-13', rows: [row({ title: 'Il matrimonio', starts_on: '2026-09-26' })] }));
+  assert.equal(strongs(html).filter((d) => d === '26/09/2026').length, 1);
+});
+test('English archive gets English months and titles', () => {
+  const html = mergeArchive(enArchive(), pastPerformances({ locale: 'en', today: '2027-02-01' }), 'en');
+  assert(html.includes('<em>The Marriage</em>'));
+  assert(html.includes('<span>January</span>'));
+  assert.equal(strongs(html).filter((d) => d === '14/11/2026').length, 1);
+});
+test('Remote data cannot inject HTML into the archive', () => {
+  const html = mergeArchive(itArchive(), pastPerformances({ today: '2026-12-13', rows: [row({ title: '<img src=x onerror=alert(1)>', starts_on: '2026-12-01' })] }));
+  assert(!html.includes('<img src=x'));
+});
+test('Appointments page renders the merged archive without JavaScript', () => {
+  const html = renderAppointments('it', extractArchive(readFileSync(resolve(root, 'src/content/pages/appuntamenti.md'), 'utf8'), 'it'), '2026-12-13');
+  assert(html.includes('<tt-archive'));
+  assert(html.includes('data-auto-archive'));
+});
+
+// --- «Precedenti rappresentazioni» nelle pagine degli spettacoli ---
+import { mergeShowPerformances, renderShowPerformances } from '../src/lib/archive.mjs';
+const cms = [
+  { date: '14/11/2026', name: 'Teatro Dravelli', details: '(Moncalieri, TO)' },
+  { date: '10/07/2026', name: 'International University Theatre Festival', url: 'https://www.vu.lt/en/events/macbett' },
+];
+test('Show page adds the finished date of that show only, newest first, without duplicates', () => {
+  const items = mergeShowPerformances(cms, pastPerformances({ today: '2026-12-13' }), 'macbett');
+  assert.deepEqual(items.map((p) => p.date), ['12/12/2026', '14/11/2026', '10/07/2026']);
+  assert.equal(items[0].name, 'Auditorium “Franca Rame”');
+  assert.equal(items[0].details, 'Rivalta di Torino');
+  assert(!mergeShowPerformances([], pastPerformances({ today: '2026-12-13' }), 'matrimonio').some((p) => p.date === '12/12/2026'));
+});
+test('Show page keeps an upcoming date out of the history until the day after', () => {
+  assert(!mergeShowPerformances([], pastPerformances({ today: '2027-01-30' }), 'matrimonio').some((p) => p.date === '30/01/2027'));
+  assert(mergeShowPerformances([], pastPerformances({ today: '2027-01-31' }), 'matrimonio').some((p) => p.date === '30/01/2027'));
+});
+test('Show history markup matches the existing rows and escapes text', () => {
+  const html = renderShowPerformances(mergeShowPerformances(cms, [], 'macbett'));
+  assert(html.startsWith('<div class="show-performance"><strong>14/11/2026</strong><span>Teatro Dravelli (Moncalieri, TO)</span></div>'));
+  assert(html.includes('<a href="https://www.vu.lt/en/events/macbett" target="_blank" rel="noopener noreferrer">'));
+  assert(!renderShowPerformances([{ date: '01/01/2027', name: '<b>x</b>' }]).includes('<b>'));
+});

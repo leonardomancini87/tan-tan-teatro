@@ -24,8 +24,17 @@ description: "Where and when to find us: upcoming dates, past performances and s
 
 <div class="appointment-row">
 <div class="appointment-date">
-<strong>05-6/08/2026</strong>
-<span>Settembre</span>
+<strong>14/11/2026</strong>
+<span>November</span>
+</div>
+<div class="appointment-content">
+<em>Macbett</em> — Teatro Dravelli, Moncalieri (Turin)
+</div>
+</div>
+<div class="appointment-row">
+<div class="appointment-date">
+<strong>05-06/09/2026</strong>
+<span>September</span>
 </div>
 <div class="appointment-content">
 <em>Il Matrimonio</em> — <a href="https://www.festivalmirabilia.it/evento/il-matrimonio-di-witold-gombrowicz/2026-09-05/" target="_blank">Festival Mirabilia</a>, Cuneo

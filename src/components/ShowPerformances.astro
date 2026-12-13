@@ -1,0 +1,22 @@
+---
+/**
+ * «Precedenti rappresentazioni» di uno spettacolo: le date scritte in Pages CMS
+ * più quelle del calendario (Supabase) appena concluse, dal giorno dopo l'ultima replica.
+ * Stesso meccanismo dell'archivio in /appuntamenti (src/lib/archive.mjs).
+ */
+import CalendarRuntime from './CalendarRuntime.astro';
+import { pastPerformances } from '../data/agenda.mjs';
+import { mergeShowPerformances, renderShowPerformances } from '../lib/archive.mjs';
+
+interface Props { show: 'macbett' | 'matrimonio'; performances?: any[]; label?: string; }
+const { show, performances = [], label } = Astro.props;
+const source = (performances ?? []).map((p: any) => ({
+  date: String(p?.date ?? ''), name: String(p?.name ?? ''), details: String(p?.details ?? ''), url: String(p?.url ?? ''),
+}));
+const html = renderShowPerformances(mergeShowPerformances(source, pastPerformances({ locale: 'it' }), show));
+---
+<tt-show-history data-show={show} data-source={JSON.stringify(source)}>
+  <div class="show-performance-list" tabindex="0" role="region" aria-label={label} data-history-items set:html={html} />
+</tt-show-history>
+<CalendarRuntime />
+<style is:global>tt-show-history { display: contents; }</style>
