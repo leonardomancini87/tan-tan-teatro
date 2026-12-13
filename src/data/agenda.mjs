@@ -52,8 +52,8 @@ export function venueAddress(venue) {
 export const PERFORMANCE_SNAPSHOT = [
   { id: 'snapshot-macbett-dravelli', title: 'Macbett', venue: 'Teatro Dravelli', city: 'Torino', starts_on: '2026-11-14', ends_on: null, is_published: true },
   { id: 'snapshot-macbett-rivalta', title: 'Macbett', venue: 'Auditorium \u201cFranca Rame\u201d', city: 'Rivalta di Torino', starts_on: '2026-12-12', ends_on: null, is_published: true },
-  { id: 'snapshot-matrimonio-dravelli', title: 'Il matrimonio', venue: 'Teatro Dravelli', city: 'Torino', starts_on: '2027-01-30', ends_on: null, is_published: true },
-  { id: 'snapshot-matrimonio-ptc', title: 'Il matrimonio', venue: 'Piccolo Teatro Comico', city: 'Torino', starts_on: '2027-02-12', ends_on: '2027-02-13', is_published: true },
+  { id: 'snapshot-matrimonio-dravelli', title: 'Il matrimonio', venue: 'Teatro Dravelli', city: 'Torino', starts_on: '2027-01-30', ends_on: null, starts_at_time: '21:00:00', is_published: true },
+  { id: 'snapshot-matrimonio-ptc', title: 'Il matrimonio', venue: 'Piccolo Teatro Comico', city: 'Torino', starts_on: '2027-02-12', ends_on: '2027-02-13', starts_at_time: '21:00:00', is_published: true },
 ];
 
 export const LAB_OCCURRENCES_2026 = [
