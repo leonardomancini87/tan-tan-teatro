@@ -81,6 +81,9 @@ class TanTanAgenda extends HTMLElement {
       items.innerHTML = html; this.lastHTML = html;
       if (focus) Array.from(items.querySelectorAll('a')).find((a) => a.getAttribute('href') === focus.href && a.textContent === focus.label)?.focus({ preventScroll: true });
     }
+    // Pagina di uno spettacolo: senza repliche in programma sparisce l'intero blocco «Prossime date».
+    const showDates = this.closest('[data-show-dates]');
+    if (showDates) showDates.hidden = !html;
     const status = this.querySelector('[data-agenda-status]');
     if (status) {
       status.hidden = !this.failed;

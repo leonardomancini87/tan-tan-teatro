@@ -109,9 +109,16 @@ test('Show page dates list only that show, with booking link when enabled', () =
   assert(html.includes('/prenota/?evento=2026-11-14-macbett-dravelli'));assert(!html.includes('2027-01-30'));assert(html.includes('Via Praciosa 11'));
   assert(renderAgenda({today,mode:'dates',limit:0,show:'macbett'}).includes('data-show="macbett"'));
 });
-test('Show page without upcoming dates shows a calm empty message', () => {
-  const html=renderEvents({today,mode:'dates',limit:0,rows:[],show:'macbett'});
-  assert(html.includes('non ci sono repliche'));
+test('Show page without upcoming dates renders nothing, so the whole block is hidden', () => {
+  assert.equal(renderEvents({today,mode:'dates',limit:0,rows:[],show:'macbett'}),'');
+  // Dal giorno dopo l'ultima replica di Macbett; Il matrimonio ha ancora date.
+  assert.equal(renderEvents({today:'2026-12-13',mode:'dates',limit:0,show:'macbett'}),'');
+  assert(renderEvents({today:'2026-12-12',mode:'dates',limit:0,show:'macbett'}).includes('2026-12-12'));
+  assert(renderEvents({today:'2026-12-13',mode:'dates',limit:0,show:'matrimonio'}).includes('2027-01-30'));
+});
+test('Show page block is hidden at build time and follows the live calendar in the browser', () => {
+  assert(readFileSync(resolve(root,'src/components/ShowDates.astro'),'utf8').includes('data-show-dates hidden={!hasDates}'));
+  assert(readFileSync(resolve(root,'src/scripts/agenda.mjs'),'utf8').includes('showDates.hidden = !html'));
 });
 test('Show page date without open booking shows no fake booking link', () => {
   const html=renderEvents({today,mode:'dates',limit:0,rows:[row({booking_enabled:false})],show:'macbett'});

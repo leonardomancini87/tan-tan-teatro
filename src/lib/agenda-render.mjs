@@ -70,7 +70,7 @@ export function renderShowDate(event, locale = 'it') {
 export function renderEvents({ locale = 'it', mode = 'cards', limit = 3, today = romeToday(), rows, show = '' } = {}) {
   const items = upcomingEvents({ locale, rows, today, limit, show });
   if (mode === 'dates') {
-    if (!items.length) return `<div class="show-dates-empty"><p>${e(UI[locale].showEmpty)}</p><a class="tt-text-link" href="${routes(locale).contacts}">${e(UI[locale].emptyLink)} ${arrow}</a></div>`;
+    if (!items.length) return ''; // Senza repliche l'intero blocco «Prossime date» è nascosto (ShowDates.astro).
     return `<ul class="show-dates-list">${items.map((item) => renderShowDate(item, locale)).join('')}</ul>`;
   }
   if (!items.length) return `<div class="tt-agenda-empty"><p>${e(UI[locale].empty)}</p><a class="tt-text-link" href="${routes(locale).contacts}">${e(UI[locale].emptyLink)} ${arrow}</a></div>`;

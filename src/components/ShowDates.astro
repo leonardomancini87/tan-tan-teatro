@@ -4,18 +4,21 @@
  * Stessa fonte di Home e Appuntamenti (vista pubblica public_appointments su Supabase,
  * con PERFORMANCE_SNAPSHOT come riserva): le date si gestiscono solo dall'App → Date pubbliche.
  * Il pulsante «Prenota» compare quando la data ha le prenotazioni attive e porta a /prenota/?evento=<source_key>.
+ * Senza repliche in programma l'intero blocco è nascosto (hidden): qui in fase di build,
+ * poi nel browser da src/scripts/agenda.mjs, che lo fa ricomparire appena c'è una nuova data.
  */
 import CalendarRuntime from './CalendarRuntime.astro';
 import { renderAgenda } from '../lib/agenda-render.mjs';
-import { UI } from '../data/agenda.mjs';
+import { UI, upcomingEvents } from '../data/agenda.mjs';
 
 interface Props { show: 'macbett' | 'matrimonio'; locale?: 'it' | 'en'; variant?: 'band' | 'aside'; }
 /** variant="aside": colonna compatta accanto alla sinossi; "band": fascia a tutta larghezza. */
 const { show, locale = 'it', variant = 'band' } = Astro.props;
 const t = UI[locale];
 const headingId = `show-dates-${show}`;
+const hasDates = upcomingEvents({ locale, show }).length > 0;
 ---
-<section class:list={["show-dates", variant === "aside" && "show-dates--aside"]} aria-labelledby={headingId}>
+<section class:list={["show-dates", variant === "aside" && "show-dates--aside"]} aria-labelledby={headingId} data-show-dates hidden={!hasDates}>
   <div class="show-dates-head">
     <h2 id={headingId}>{t.showDates}</h2>
   </div>
@@ -92,9 +95,6 @@ const headingId = `show-dates-${show}`;
     text-transform: uppercase;
     opacity: .62;
   }
-  .show-dates-empty { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; }
-  .show-dates-empty p { margin: 0; font-size: 19px; }
-  .show-dates-empty a { display: inline-flex; align-items: center; gap: .5rem; color: inherit; }
   .show-dates .tt-agenda-status { margin: 10px 0 0; font-size: 15px; opacity: .7; }
   .show-dates .tt-agenda-status a { color: inherit; }
   @media (max-width: 1050px) { .show-dates { padding: 3rem 2.4rem 3.4rem; } }
@@ -113,6 +113,8 @@ const headingId = `show-dates-${show}`;
     align-items: start;
     column-gap: clamp(48px, 6vw, 110px);
   }
+  /* Blocco nascosto: la sinossi torna a colonna unica, senza spazio vuoto riservato a destra. */
+  .show-synopsis-standalone.show-synopsis-with-dates:has(> .show-dates[hidden]) { display: block; }
   /* Il bordo destro della colonna coincide con quello delle immagini. */
   @media (min-width: 1251px) {
     .show-synopsis-standalone.show-synopsis-with-dates { padding-right: 0; }
@@ -182,8 +184,6 @@ const headingId = `show-dates-${show}`;
   .show-dates--aside .show-date-book:hover svg,
   .show-dates--aside .show-date-book:focus-visible svg { transform: translateX(4px); }
   .show-dates--aside .show-date-soon { font-size: 12px; }
-  .show-dates--aside .show-dates-empty { display: block; padding: 18px 0 20px; }
-  .show-dates--aside .show-dates-empty p { font-size: 19px; margin-bottom: 8px; }
   .show-dates--aside .tt-agenda-status { font-size: 15px; margin-bottom: 16px; }
   @media (max-width: 1250px) {
     .show-synopsis-standalone.show-synopsis-with-dates { grid-template-columns: 1fr; row-gap: 48px; }

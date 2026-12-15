@@ -80,14 +80,14 @@ export const UI = {
     event: 'Dettagli dell\u2019appuntamento', ongoing: 'In corso', empty: 'I prossimi appuntamenti saranno pubblicati qui.',
     emptyLink: 'Resta in contatto', monthYear: 'it-IT', kind: { research: 'Ricerca \u00b7 Public engagement', lab: 'Laboratorio', show: 'Spettacolo', other: 'Appuntamento' },
     status: 'Calendario in aggiornamento. Per le repliche, verifica le date con noi.', statusLink: 'Contattaci',
-    showDates: 'Prossime date', showEmpty: 'Al momento non ci sono repliche in programma.', bookingSoon: 'Prenotazioni in apertura' },
+    showDates: 'Prossime date', bookingSoon: 'Prenotazioni in apertura' },
   en: { upcoming: 'Upcoming events', all: 'All events', programme: 'Explore the programme',
     lab: 'Explore the laboratory', signup: 'Join the laboratory', show: 'Performance details',
     book: 'Book',
     event: 'Event details', ongoing: 'In progress', empty: 'Our next events will be published here.',
     emptyLink: 'Stay in touch', monthYear: 'en-GB', kind: { research: 'Research \u00b7 Public engagement', lab: 'Laboratory', show: 'Performance', other: 'Event' },
     status: 'Calendar being updated. Please check performance dates with us.', statusLink: 'Contact us',
-    showDates: 'Upcoming dates', showEmpty: 'No performances are scheduled at the moment.', bookingSoon: 'Booking opens soon' },
+    showDates: 'Upcoming dates', bookingSoon: 'Booking opens soon' },
 };
 
 export const routes = (locale = 'it') => locale === 'en'
