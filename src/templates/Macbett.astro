@@ -49,6 +49,9 @@ const label = (value: string) => (it ? value : LABELS[value] ?? value);
 const text = (value = '') => (it ? value : textToEnglish(value));
 const translated = new Map((english?.performances ?? []).map((item) => [rowDateKey(item.date), item]));
 const performances = (data.performances ?? []).map((item) => ({ ...item, ...translated.get(rowDateKey(item.date)) }));
+// Libretto di sala accessibile nascosto per il momento, in italiano e in inglese: per rimetterlo, mettere true.
+const SHOW_BOOKLET = false;
+const materials = data.materials?.filter((item) => SHOW_BOOKLET || item.url !== '/spettacoli/macbett/libretto');
 const materialUrl = (url: string) => (!it && url === '/spettacoli/macbett/libretto' ? '/spettacoli/en/macbett-ionesco/booklet' : url);
 const cast = data.credits?.filter((credit) => /^(con|interpreti)$/i.test(credit.label)) ?? [];
 const credits = data.credits?.filter((credit) => !cast.includes(credit)) ?? [];
@@ -126,7 +129,7 @@ const albums = albumDefinitions.map((album) => {
       <div class="show-materials" id={t.materialsId}>
         <h2>{t.materials}</h2>
         <div class="show-material-links">
-          {data.materials?.map((material) => <a href={materialUrl(material.url)} target="_blank" rel="noopener noreferrer">
+          {materials?.map((material) => <a href={materialUrl(material.url)} target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h6.5L18 8v12.5H7V3.5Z" /><path d="M13.5 3.5V8H18" /><path d="M9.5 12h6M9.5 15h6M9.5 18h4" /></svg>
             <span><strong>{label(material.label)}</strong>{material.kind && <small>{material.kind}</small>}</span>
           </a>)}
