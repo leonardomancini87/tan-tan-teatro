@@ -1,5 +1,5 @@
 export const studiumCaptions: Record<string, string> = {
-  'ambasciatore.jpg': 'Stefano Martelli, Eleonora Congiu, Aurora Sempio, Arturo Gerace, Viola Cicoria, Anita Masi, Giulia Tonello, Francesca Tomalino, Camilla Rizzo, Pablo Comune, Siyuan Chen, Giorgio Zaccarelli, Gabriela Checcia. Fotografia: Alessio Dell’Anna',
+  'ambasciatore.jpg': 'Stefano Martelli, Eleonora Congiu, Aurora Sempio, Arturo Gerace, Viola Cicoria, Anita Masi, Giulia Tonello, Francesca Tomalino, Camilla Rizzo, Pablo Comune, Siyuan Chen, Giorgio Zaccarelli, Gabriela Checchia. Fotografia: Alessio Dell’Anna',
   'aurora-sempio.jpg': 'Aurora Sempio. Fotografia: Alessio Dell’Anna',
   'cortei.jpg': 'Davanti: Camilla Rizzo, Francesca Tomalino, Anita Masi. Fotografia: Alessio Dell’Anna',
   'genitori.jpg': 'Gabriela Checchia, Pablo Comune. Fotografia: Alessio Dell’Anna',

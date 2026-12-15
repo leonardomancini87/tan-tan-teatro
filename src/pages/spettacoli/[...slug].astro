@@ -10,7 +10,8 @@ export async function getStaticPaths() {
   });
 
   return sortedEntries
-    .filter((entry) => !((entry.data.locale ?? 'it') === 'it' && ['matrimonio', 'macbett'].includes(entry.slug)))
+    // Spettacoli con una pagina propria in questa cartella.
+    .filter((entry) => !['it/matrimonio', 'it/macbett', 'en/the-marriage', 'en/macbett-ionesco'].includes(`${entry.data.locale ?? 'it'}/${entry.slug}`))
     .map((entry) => {
     const locale = entry.data.locale ?? 'it';
     const publicSlug = entry.slug;

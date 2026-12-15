@@ -4,12 +4,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Gallery from "./Gallery.astro";
 import { galleryCaptions } from "../data/gallery-captions.js";
+import { captionToEnglish } from "../lib/captions-en.mjs";
 
 const {
   slug,
   title = "Galleria fotografica",
   group = slug,
   variant = "default",
+  locale = "it",
 } = Astro.props;
 
 const projectRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -35,7 +37,8 @@ try {
     .filter((name) => allowedExt.has(path.extname(name).toLowerCase()))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
     .map((filename) => {
-      const label = captionsForSlug[filename] || prettifyFilename(filename);
+      const caption = captionsForSlug[filename] || prettifyFilename(filename);
+      const label = locale === "en" ? captionToEnglish(caption) : caption;
 
       return {
         src: `/img/${slug}/${filename}`,

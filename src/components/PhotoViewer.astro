@@ -9,6 +9,11 @@
   let scrollX = 0;
   let scrollY = 0;
   let restorePosition = true;
+  // Testi del visore nella lingua della pagina.
+  const LABELS = {
+    it: { gallery: 'Galleria fotografica', close: 'Chiudi', closeGallery: 'Chiudi galleria', previous: 'Fotografia precedente', next: 'Fotografia successiva' },
+    en: { gallery: 'Photo gallery', close: 'Close', closeGallery: 'Close gallery', previous: 'Previous photo', next: 'Next photo' },
+  };
 
   function renderPhoto() {
     if (!dialog || !photos.length) return;
@@ -29,19 +34,20 @@
 
   function getDialog() {
     if (dialog?.isConnected) return dialog;
+    const labels = LABELS[document.documentElement.lang === 'en' ? 'en' : 'it'];
     dialog = document.createElement('dialog');
     dialog.className = 'tt-photo-viewer';
-    dialog.setAttribute('aria-label', 'Galleria fotografica');
+    dialog.setAttribute('aria-label', labels.gallery);
     dialog.setAttribute('tabindex', '-1');
     dialog.innerHTML = `
       <div class="tt-photo-viewer__top">
         <span data-viewer-count aria-live="polite"></span>
-        <button type="button" data-viewer-close aria-label="Chiudi galleria">Chiudi ×</button>
+        <button type="button" data-viewer-close aria-label="${labels.closeGallery}">${labels.close} ×</button>
       </div>
       <div class="tt-photo-viewer__stage">
-        <button type="button" data-viewer-prev aria-label="Fotografia precedente">‹</button>
+        <button type="button" data-viewer-prev aria-label="${labels.previous}">‹</button>
         <img data-viewer-image alt="" />
-        <button type="button" data-viewer-next aria-label="Fotografia successiva">›</button>
+        <button type="button" data-viewer-next aria-label="${labels.next}">›</button>
       </div>
       <p data-viewer-caption class="tt-photo-viewer__caption"></p>`;
     document.body.append(dialog);
